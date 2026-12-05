@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+mlruns/
+mlflow.db
+.venv/
+# large raw inputs: tracked by DVC, not Git
+all_stocks_5yr.csv
+data/*.csv
+*.tar.gz
+# runtime evidence is exported deliberately, not committed by default
+evidence/*.jsonl
+dvc-storage/
