@@ -2,9 +2,16 @@ import os
 import threading
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from pydantic import BaseModel
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+
+
+class Webhook(BaseModel):
+    url: str
 
 
 def create_app(agent, start_agent=False):
@@ -17,6 +24,23 @@ def create_app(agent, start_agent=False):
         agent.stop.set()
 
     app = FastAPI(title="NVDA Market Intelligence", lifespan=lifespan)
+
+    @app.get("/", response_class=HTMLResponse)
+    def home():
+        return (Path(__file__).parent / "index.html").read_text(encoding="utf-8")
+
+    @app.post("/subscribe")
+    def subscribe(w: Webhook):
+        err = agent.notifier.add(w.url)
+        if err:
+            return JSONResponse({"subscribed": False, "error": err}, status_code=422)
+        agent.notifier.send("subscribed", {"event": "subscribed", "message": "You will receive each new NVDA prediction here."},
+                            urls=[w.url])
+        return {"subscribed": True}
+
+    @app.post("/unsubscribe")
+    def unsubscribe(w: Webhook):
+        return {"unsubscribed": agent.notifier.remove(w.url)}
 
     @app.get("/health")
     def health():

@@ -14,6 +14,7 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score
 from src import metrics as M
 from src import policy as P
 from src.agent.events import Emitter
+from src.notify import Notifier
 from src.client.market_api import (ApiError, AuthError, ConfigError, EventChanged, MarketClient, iso, parse_utc,
                                    reconcile, utc_now)
 from src.data.prep import load_bars
@@ -48,6 +49,7 @@ class Agent:
         self.stop = threading.Event()
         self.extra_wait = 0  # seconds the server asked us to back off (Retry-After on a poll)
         self.run_id, self._seq, self.thread = uuid.uuid4().hex[:6], {}, None
+        self.notifier = Notifier(self.dir / "webhooks.json")
         self.emitter = Emitter(self.dir, self.roll_no, client.session_id if client else None, client, now)
         self.state = self._load("agent_state.json", {"handled": {}, "inflight": [], "drift_detected": False,
                                                     "pending_retrain": None, "last_attempt_bars": -10 ** 9,
@@ -373,6 +375,7 @@ class Agent:
             st["inflight"] = [e for e in st["inflight"] if e != eid]
             st["handled"][eid] = res["status"]
         if res["status"] == "ACCEPTED":
+            self.notifier.send("prediction", payload)
             self._bump("predicted" if payload["status"] == "PREDICTED" else "abstained")
             self.status["last_receipt_id"] = (res["receipt"] or {}).get("receipt_id", self.status["last_receipt_id"])
             if payload["status"] == "PREDICTED":

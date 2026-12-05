@@ -5,7 +5,9 @@ mlruns
 mlflow.db
 data
 models
+!models/nvda-385225e6abee.joblib
 evidence
+!evidence/model_manifest.json
 dvc-storage
 all_stocks_5yr.csv
 *.tar.gz
