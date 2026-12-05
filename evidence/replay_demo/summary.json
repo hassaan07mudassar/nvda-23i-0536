@@ -1,0 +1,60 @@
+{
+  "session_id": "demo-1796456138",
+  "checks_passed": 23,
+  "checks_total": 23,
+  "agent_status": {
+    "roll_no": "23I-0536",
+    "last_event_id": "evt-0003",
+    "state": "FINISHED",
+    "last_action": "VALIDATE",
+    "model_version": "nvda-6c5f1ba39c40",
+    "drift_detected": false,
+    "last_receipt_id": "e19a290b58254e01a441ec8887c357fc"
+  },
+  "predictions": {
+    "evt-0001": {
+      "status": "ABSTAINED",
+      "reason_code": "INVALID_DATA",
+      "probability_up": null,
+      "receipt_id": "502c2ab8879d42469c5a164c54cc7ad5"
+    },
+    "evt-0002": {
+      "status": "PREDICTED",
+      "reason_code": "OK",
+      "probability_up": 0.5501616569297654,
+      "receipt_id": "d816ff78c5c0411b9d954e6ae129950b"
+    },
+    "evt-0003": {
+      "status": "PREDICTED",
+      "reason_code": "OK",
+      "probability_up": 0.5512458238729269,
+      "receipt_id": "e19a290b58254e01a441ec8887c357fc"
+    }
+  },
+  "prometheus_alerts": [
+    {
+      "alertname": "NvdaDataQualityFailure",
+      "state": "firing",
+      "activeAt": "2026-12-05T07:35:59.520731591Z"
+    }
+  ],
+  "alertmanager_alerts": [
+    {
+      "alertname": "NvdaDataQualityFailure",
+      "receivers": [
+        "slack"
+      ],
+      "startsAt": "2026-12-05T07:35:59.520Z"
+    }
+  ],
+  "slack_notifications": {
+    "before": {
+      "sent": 1.0,
+      "failed": 0.0
+    },
+    "after": {
+      "sent": 3.0,
+      "failed": 0.0
+    }
+  }
+}
