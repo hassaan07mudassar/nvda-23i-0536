@@ -10,3 +10,4 @@ mlflow
 dvc
 pytest
 httpx
+joblib

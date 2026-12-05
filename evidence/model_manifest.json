@@ -1,0 +1,31 @@
+{
+  "model_path": "models/nvda-385225e6abee.joblib",
+  "model_version": "nvda-385225e6abee",
+  "model_sha256": "385225e6abee952a2cfce392f7f6754152342339a2b594c29952a5e87bd363a1",
+  "model_family": "hgb",
+  "trained_through": "2018-02-07",
+  "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+  "dataset_dvc_md5": "42b763422347afac23e5491c4f9b03a7",
+  "mlflow_run_id": "d7ee233c87fb4e9e84a36fb6e14d8dd8",
+  "validation": {
+    "holdout_start": "2017-02-13",
+    "n_holdout": 248,
+    "model": {
+      "brier": 0.24566907448105213,
+      "log_loss": 0.6844642907076649,
+      "accuracy": 0.5685483870967742,
+      "balanced_accuracy": 0.5
+    },
+    "baseline": {
+      "brier": 0.24989471326164878,
+      "log_loss": 0.693096669013522,
+      "accuracy": 0.5403225806451613,
+      "balanced_accuracy": 0.4886988798303175
+    },
+    "brier_skill": 0.016909676581161825,
+    "cv_brier": {
+      "logreg": 0.25193370049435615,
+      "hgb": 0.25132781140169663
+    }
+  }
+}

@@ -2,6 +2,6 @@ test:
 	python -m pytest -q tests
 
 train:
-	@echo "TODO: train via src (not implemented yet)" && exit 1
+	python -m src.ml.train
 
 .PHONY: test train
