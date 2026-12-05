@@ -84,6 +84,13 @@ def main():
         wait_for(lambda: eid in m.preds, f"prediction for {eid}")
         p, rc = m.preds[eid]
         print(f"  {eid}: {p['status']:9} {p['reason_code']:13} p_up={p['probability_up']} receipt={rc['receipt_id'][:8]}")
+        if i == 1:  # capture the alert now: its 5m window must not expire before the final checks
+            def firing():
+                a = json.loads(get(PROM + "/api/v1/alerts"))["data"]["alerts"]
+                b = json.loads(get(AM + "/api/v2/alerts"))
+                ok = any(x["labels"]["alertname"] == "NvdaDataQualityFailure" and x["state"] == "firing" for x in a) and                     any(x["labels"]["alertname"] == "NvdaDataQualityFailure" for x in b)
+                return (a, b) if ok else None
+            alerts, am = wait_for(firing, "NvdaDataQualityFailure firing in Prometheus and Alertmanager", 120) or ([], [])
         time.sleep(GAP)
         m.set_closed()
     m.set_finished()
@@ -159,9 +166,10 @@ def main():
           not (env_value("SLACK_WEBHOOK_URL") and env_value("SLACK_WEBHOOK_URL") in blob))
 
     # alert evidence: Prometheus fired the data-quality rule, Alertmanager routed it to Slack
-    time.sleep(20)
-    alerts = json.loads(get(PROM + "/api/v1/alerts"))["data"]["alerts"]
-    am = json.loads(get(AM + "/api/v2/alerts"))
+    try:
+        wait_for(lambda: slack_counters()["sent"] > slack_before["sent"], "Slack notification", 150)
+    except SystemExit:
+        pass
     slack_after = slack_counters()
     fired = [a for a in alerts if a["labels"]["alertname"] == "NvdaDataQualityFailure" and a["state"] == "firing"]
     check("Prometheus rule NvdaDataQualityFailure fired from the malformed event", bool(fired))

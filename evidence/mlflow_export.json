@@ -1,0 +1,78 @@
+[
+ {
+  "metrics": {
+   "baseline_accuracy": 0.5256410256410257,
+   "baseline_balanced_accuracy": 0.4828106657722623,
+   "baseline_brier": 0.2514565527065527,
+   "baseline_log_loss": 0.6962114504070157,
+   "brier_skill": 0.01170642406463862,
+   "cv_brier_hgb": 0.25374299522942784,
+   "cv_brier_logreg": 0.2535485032337609,
+   "holdout_accuracy": 0.5,
+   "holdout_balanced_accuracy": 0.47325171893342277,
+   "holdout_brier": 0.24851289566673765,
+   "holdout_log_loss": 0.6901973627778384
+  },
+  "name": "delightful-mouse-889",
+  "params": {
+   "baseline_window": "60",
+   "model_family": "logreg",
+   "n_holdout": "156",
+   "n_train": "623",
+   "seed": "0"
+  },
+  "run_id": "26f7a7ff4aaa42d188ccdb8f9e17c6a3",
+  "status": "FINISHED",
+  "tags": {
+   "data_sha256": "4b3d6a2a46da23c253aa0c0e424ec8e2ed145d3fae555969ef70912898e2997a",
+   "dvc_md5": "8ec8df86857e5ea8eda0b7409326fe8c",
+   "mlflow.runName": "delightful-mouse-889",
+   "mlflow.source.git.branch": "main",
+   "mlflow.source.git.commit": "f5ba725add29adf921416ffa096beeafece04574",
+   "mlflow.source.git.repoURL": "https://github.com/hassaan07mudassar/nvda-23i-0536.git",
+   "mlflow.source.name": "C:\\Users\\Dell\\OneDrive\\Desktop\\i230536_A_mlops\\src\\ml\\train.py",
+   "mlflow.source.type": "LOCAL",
+   "mlflow.user": "Dell",
+   "model_sha256": "7e9886458e7de7b93b17d48523e18f14c84e6816f3909343e459ade9aab3f731",
+   "model_version": "nvda-7e9886458e7d",
+   "trained_through": "2016-04-13"
+  }
+ },
+ {
+  "metrics": {
+   "baseline_accuracy": 0.5403225806451613,
+   "baseline_balanced_accuracy": 0.4886988798303175,
+   "baseline_brier": 0.24989471326164878,
+   "baseline_log_loss": 0.693096669013522,
+   "brier_skill": 0.016909676581161825,
+   "cv_brier_hgb": 0.25132781140169663,
+   "cv_brier_logreg": 0.25193370049435615,
+   "holdout_accuracy": 0.5685483870967742,
+   "holdout_balanced_accuracy": 0.5,
+   "holdout_brier": 0.24566907448105213,
+   "holdout_log_loss": 0.6844642907076649
+  },
+  "name": "omniscient-mole-12",
+  "params": {
+   "baseline_window": "60",
+   "holdout_frac": "0.2",
+   "model_family": "hgb",
+   "n_holdout": "248",
+   "n_train": "990",
+   "seed": "0"
+  },
+  "run_id": "d7ee233c87fb4e9e84a36fb6e14d8dd8",
+  "status": "FINISHED",
+  "tags": {
+   "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+   "dvc_md5": "42b763422347afac23e5491c4f9b03a7",
+   "mlflow.runName": "omniscient-mole-12",
+   "mlflow.source.name": "c:\\Users\\Dell\\OneDrive\\Desktop\\i230536_A_mlops\\src\\ml\\train.py",
+   "mlflow.source.type": "LOCAL",
+   "mlflow.user": "Dell",
+   "model_sha256": "385225e6abee952a2cfce392f7f6754152342339a2b594c29952a5e87bd363a1",
+   "model_version": "nvda-385225e6abee",
+   "trained_through": "2018-02-07"
+  }
+ }
+]

@@ -105,7 +105,13 @@ Runtime files in the `evidence` volume: `predictions.jsonl`, `agent_events.jsonl
 ```bash
 python scripts/demo_replay.py        # stack -> replay mode against the local mock, 23 cross-checks, exports to evidence/replay_demo/
 python scripts/slack_alert_proof.py  # real Alertmanager -> Slack alert, writes evidence/slack_alert_evidence.md
+python scripts/check_dashboard.py    # runs all Grafana panel queries over 30 min, writes evidence/grafana_panels.json
 ```
+
+Data: `dvc pull` restores the current snapshot from the committed `dvc-storage/`. Experiment runs are exported in
+`evidence/mlflow_export.json` (two runs on two data snapshots). Kubernetes: `k8s/app.yaml` (see its header for prerequisites;
+keep one replica in replay mode).
+
 
 ## CI/CD
 

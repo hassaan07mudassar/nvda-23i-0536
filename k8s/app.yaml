@@ -1,0 +1,64 @@
+# Offline-mode deployment. Prereqs (kept out of git):
+#   kubectl create secret generic nvda-env --from-literal=ROLL_NO=<your roll no>
+#   kubectl create configmap nvda-data --from-file=data/nvda.csv
+# Replay mode must run with exactly ONE replica: each pod keeps its own decision store, so two pods would both
+# submit the same event. Scale freely only while DATA_MODE=offline (the agent never calls the instructor API).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: nvda-state}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: nvda}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: nvda}}
+  template:
+    metadata: {labels: {app: nvda}}
+    spec:
+      containers:
+        - name: app
+          image: nvda-market-intelligence:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8000}]
+          env:
+            - {name: DATA_MODE, value: offline}
+            - {name: DATASET_PATH, value: /data/nvda.csv}
+            - {name: EVIDENCE_PATH, value: /state/evidence}
+            - {name: MODELS_PATH, value: /state/models}
+            - {name: MLFLOW_TRACKING_URI, value: "sqlite:////state/mlflow.db"}
+            - name: ROLL_NO
+              valueFrom: {secretKeyRef: {name: nvda-env, key: ROLL_NO}}
+          volumeMounts:
+            - {name: state, mountPath: /state}
+            - {name: data, mountPath: /data, readOnly: true}
+          startupProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 5, failureThreshold: 60}
+          livenessProbe: {httpGet: {path: /health, port: 8000}, periodSeconds: 20}
+          readinessProbe: {httpGet: {path: /ready, port: 8000}, periodSeconds: 10}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+      volumes:
+        - {name: state, persistentVolumeClaim: {claimName: nvda-state}}
+        - {name: data, configMap: {name: nvda-data}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: nvda}
+spec:
+  selector: {app: nvda}
+  ports: [{port: 8000, targetPort: 8000}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: nvda}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: nvda}
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 70}}

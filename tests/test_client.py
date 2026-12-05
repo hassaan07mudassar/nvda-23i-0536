@@ -146,7 +146,7 @@ def test_gives_up_at_deadline_and_payload_persisted(mock, client, tmp_path, slee
     mock.fail("/v1/predictions", 429, retry_after=1000)  # wait would overrun the deadline
     r = client.submit_prediction(pred(mock), deadline(mock))
     assert r["status"] == "DEADLINE" and sleeps == []
-    assert json.loads((tmp_path / "pending" / "evt-0001.json").read_text())["payload"]["event_id"] == "evt-0001"
+    assert json.loads((tmp_path / "pending" / mock.session_id / "evt-0001.json").read_text())["payload"]["event_id"] == "evt-0001"
 
 
 def test_persisted_before_send_on_transport_error(mock, tmp_path):
@@ -156,7 +156,7 @@ def test_persisted_before_send_on_transport_error(mock, tmp_path):
     c = MarketClient(url, mock.token, mock.roll_no, mock.session_id, tmp_path, sleep=lambda s: None, timeout=0.5)
     r = c.submit_prediction(pred(mock), dl)
     assert r["status"] == "DEADLINE"
-    st = json.loads((tmp_path / "pending" / "evt-0001.json").read_text())
+    st = json.loads((tmp_path / "pending" / mock.session_id / "evt-0001.json").read_text())
     assert st["receipt"] is None and st["payload"]["probability_up"] == 0.63
     assert lines(tmp_path, "predictions.jsonl")[0]["http_status"] is None
 
@@ -265,3 +265,15 @@ def test_no_token_in_evidence_files_and_config(mock, client, tmp_path):
                 {**env, "BARS_LIMIT": "x"}]:
         with pytest.raises(ConfigError):
             MarketClient.from_env(bad)
+
+
+def test_new_session_reusing_event_id_is_sent_not_answered_from_old_receipt(mock, tmp_path):
+    open_event(mock)
+    a = MarketClient(mock.url, mock.token, mock.roll_no, mock.session_id, tmp_path, sleep=lambda s: None)
+    assert a.submit_prediction(pred(mock), deadline(mock))["http_status"] == 201
+    mock.session_id = "second-session"  # same event id, new session, same evidence directory
+    mock.preds.clear()
+    open_event(mock)
+    b = MarketClient(mock.url, mock.token, mock.roll_no, "second-session", tmp_path, sleep=lambda s: None)
+    assert b.stored("evt-0001") is None
+    assert b.submit_prediction(pred(mock), deadline(mock))["http_status"] == 201

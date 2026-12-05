@@ -131,7 +131,10 @@ specification asks for and needs no OAuth scopes. Grafana is provisioned from fi
 | Abstentions cost Brier 1 | Narrow `DRIFT_UNSAFE` rule |
 | 90 s event window | Prediction path is light (one `predict_proba`); evidence is asynchronous |
 | Instructor API shape taken from the spec only | Mock follows the contract; `Retry-After` is parsed as seconds only (HTTP-date ignored) |
-| DVC storage is a local, git-ignored folder | A clone cannot `dvc pull` until the storage is shared or packaged |
+| DVC remote is a folder committed to git (`dvc-storage/`, ~100 KB) | `dvc pull` verified from a fresh clone (v2; v1 via `git checkout 190fc5b -- data/nvda.csv.dvc`); not a real shared remote |
+| Decisions were keyed by event id only | Found by the replay demo: a second session reusing `evt-0001` was answered from the first session's receipt without sending. Now keyed by session and event (regression test) |
+| Evidence queue could drop items in a long outage; GET polls ignored `Retry-After` | Retries until the event deadline (or 30 min in practice); `Retry-After` honoured on GET; tests in `tests/test_emitter.py` |
+| Kubernetes bonus | `k8s/app.yaml` verified on minikube, scaled to 3 pods in offline mode (`evidence/k8s_demo.md`); HPA metrics not verified; replay must be 1 replica |
 | Thresholds calibrated on one real series plus synthetic regimes | Unknown false-alarm rate on instructor data |
 | Synthetic tests rely on seeded outcomes | A library upgrade could shift a promote/reject result |
 

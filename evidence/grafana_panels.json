@@ -1,0 +1,90 @@
+{
+ "checked_at": 1796460558.9398336,
+ "empty_queries": 0,
+ "queries": [
+  {
+   "panel": "Predictions by status",
+   "expr": "sum by (status) (increase(nvda_predictions_total[5m]))",
+   "series": 2,
+   "points": 242,
+   "values_change": true
+  },
+  {
+   "panel": "Data validation failures (5m)",
+   "expr": "increase(nvda_data_validation_failures_total[5m])",
+   "series": 1,
+   "points": 121,
+   "values_change": true
+  },
+  {
+   "panel": "Drift detected (0/1)",
+   "expr": "nvda_drift_detected",
+   "series": 1,
+   "points": 119,
+   "values_change": false
+  },
+  {
+   "panel": "Drift statistic (max PSI) vs threshold 0.25",
+   "expr": "nvda_drift_statistic",
+   "series": 1,
+   "points": 119,
+   "values_change": true
+  },
+  {
+   "panel": "Drift statistic (max PSI) vs threshold 0.25",
+   "expr": "vector(0.25)",
+   "series": 1,
+   "points": 121,
+   "values_change": false
+  },
+  {
+   "panel": "Rolling Brier (serving model)",
+   "expr": "nvda_rolling_brier",
+   "series": 1,
+   "points": 119,
+   "values_change": false
+  },
+  {
+   "panel": "Rolling Brier (serving model)",
+   "expr": "vector(0.30)",
+   "series": 1,
+   "points": 121,
+   "values_change": false
+  },
+  {
+   "panel": "Prediction latency p50 / p95",
+   "expr": "histogram_quantile(0.5, sum by (le) (rate(nvda_prediction_latency_seconds_bucket[5m])))",
+   "series": 1,
+   "points": 121,
+   "values_change": true
+  },
+  {
+   "panel": "Prediction latency p50 / p95",
+   "expr": "histogram_quantile(0.95, sum by (le) (rate(nvda_prediction_latency_seconds_bucket[5m])))",
+   "series": 1,
+   "points": 121,
+   "values_change": true
+  },
+  {
+   "panel": "Model retrains by outcome",
+   "expr": "sum by (outcome) (nvda_model_retrains_total)",
+   "series": 3,
+   "points": 357,
+   "values_change": false
+  },
+  {
+   "panel": "Submission failures (5m)",
+   "expr": "increase(nvda_submission_failures_total[5m])",
+   "series": 1,
+   "points": 121,
+   "values_change": false
+  },
+  {
+   "panel": "Serving model version",
+   "expr": "nvda_model_info",
+   "series": 1,
+   "points": 119,
+   "values_change": false
+  }
+ ]
+}

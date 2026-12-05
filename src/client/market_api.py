@@ -58,6 +58,7 @@ def _safe(name):
 
 
 def _write_json(path, obj):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     tmp = Path(str(path) + ".tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     os.replace(tmp, path)
@@ -248,7 +249,7 @@ class MarketClient:
     def submit_prediction(self, payload, deadline_utc):
         """Persist then POST the exact envelope; retry the same payload on transient failures until the deadline.
         If this event already has a stored decision, that stored payload/receipt wins."""
-        store = self.dir / "pending" / f"{_safe(payload.get('event_id'))}.json"
+        store = self._pending(payload.get("event_id"))
         if not store.exists():
             validate_prediction(payload)
             if payload["roll_no"] != self.roll_no or payload["session_id"] != self.session_id:
@@ -264,8 +265,12 @@ class MarketClient:
         return make_evidence(self.roll_no, self.session_id, event_id, action, outcome, model_version, details,
                              evidence_id, self.now)
 
+    def _pending(self, event_id):
+        """Decisions are keyed by session AND event, so a new session reusing evt-0001 is never answered from an old one."""
+        return self.dir / "pending" / _safe(self.session_id) / f"{_safe(event_id)}.json"
+
     def stored(self, event_id):
-        p = self.dir / "pending" / f"{_safe(event_id)}.json"
+        p = self._pending(event_id)
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
     def log_event(self, evidence):
