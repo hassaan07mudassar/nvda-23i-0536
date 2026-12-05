@@ -1,0 +1,13 @@
+.git
+.env
+.venv
+mlruns
+mlflow.db
+data
+models
+evidence
+dvc-storage
+all_stocks_5yr.csv
+*.tar.gz
+__pycache__
+.pytest_cache

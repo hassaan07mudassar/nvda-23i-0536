@@ -1,0 +1,26 @@
+groups:
+  - name: nvda
+    rules:
+      - alert: NvdaDataQualityFailure
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "NVDA data validation failed ({{ $value | printf \"%.0f\" }} snapshot(s) in 5m)"
+          description: "A snapshot was rejected as malformed; the service abstained with INVALID_DATA."
+      - alert: NvdaDriftDetected
+        expr: nvda_drift_detected == 1
+        labels: {severity: warning}
+        annotations:
+          summary: "NVDA drift detected (max PSI {{ with query \"nvda_drift_statistic\" }}{{ . | first | value | printf \"%.2f\" }}{{ end }})"
+          description: "Input or performance drift on the latest check; automatic retraining is requested."
+      - alert: NvdaSubmissionFailures
+        expr: increase(nvda_submission_failures_total[5m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: "NVDA predictions were not acknowledged by the central API"
+      - alert: NvdaAppDown
+        expr: up{job="nvda-app"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "NVDA service is not being scraped"

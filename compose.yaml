@@ -1,0 +1,88 @@
+# Same command for offline and replay: `docker compose up --build -d`. Mode is chosen by DATA_MODE in .env.
+x-app-env: &app-env
+  ROLL_NO: ${ROLL_NO:?set ROLL_NO in .env}
+  DATA_MODE: ${DATA_MODE:-offline}
+  DATASET_PATH: /data/nvda.csv
+  MARKET_API_URL: ${MARKET_API_URL:-}
+  MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
+  SESSION_ID: ${SESSION_ID:-}
+  POLL_SECONDS: ${POLL_SECONDS:-5}
+  BARS_LIMIT: ${BARS_LIMIT:-750}
+  EVIDENCE_PATH: /evidence
+  MODELS_PATH: /models
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+
+services:
+  app:
+    build: .
+    image: nvda-market-intelligence:local
+    ports: ["8000:8000"]
+    environment: *app-env
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./data:/data:ro
+      - evidence:/evidence
+      - models:/models
+    depends_on: [mlflow]
+    restart: unless-stopped
+
+  mlflow:
+    image: nvda-market-intelligence:local
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+      --allowed-hosts "*" --cors-allowed-origins "*"
+    ports: ["5001:5000"]  # host 5001: 5000 is often taken
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+    volumes: [mlflow:/mlflow]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    ports: ["19090:9090"]  # host 19090: 9090 is often taken
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus:/prometheus
+    depends_on: [app, alertmanager]
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    # The webhook is a secret: it comes from the environment at start and is written to a file, never to the config.
+    entrypoint: ["/bin/sh", "-c", 'printf %s "$$SLACK_WEBHOOK_URL" > /tmp/slack_url && exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager']
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    ports: ["19093:9093"]
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager:/alertmanager
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/nvda.json
+    ports: ["13000:3000"]  # host 13000: 3000 is often taken
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  evidence:
+  models:
+  mlflow:
+  prometheus:
+  alertmanager:
+  grafana:
