@@ -3,41 +3,12 @@
 <title>NVDA Market Intelligence</title>
 <style>
  body{font:16px system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
- button{font:inherit;padding:.5rem 1rem;border-radius:6px;border:1px solid #444;background:#fff;cursor:pointer}
- button.primary{background:#1a1a1a;color:#fff}
- dialog{border:1px solid #888;border-radius:10px;padding:1.5rem;width:min(26rem,90vw)}
- input{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;margin:.5rem 0}
  pre{background:#f4f4f4;padding:1rem;overflow:auto;border-radius:6px}
- #msg{min-height:1.4em}
 </style>
 <h1>NVDA next-day direction</h1>
 <p>Latest prediction:</p>
 <pre id="latest">loading…</pre>
-<button id="open">Get notified</button>
-<dialog id="dlg">
- <form method="dialog" id="form">
-  <h2>Get notified</h2>
-  <p>Enter a webhook URL (https). Each new prediction is POSTed there as JSON.</p>
-  <label for="url">Webhook URL</label>
-  <input id="url" type="url" required placeholder="https://example.com/hooks/nvda" autocomplete="off">
-  <p id="msg" role="status"></p>
-  <button type="button" id="cancel">Close</button>
-  <button class="primary" id="go" value="x">Subscribe</button>
- </form>
-</dialog>
 <script>
-const $ = id => document.getElementById(id), post = (path, url) =>
-  fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({url})});
-fetch("/prediction/latest").then(r => r.json()).then(j => $("latest").textContent = j.error ? "No prediction yet." : JSON.stringify(j, null, 2));
-$("open").onclick = () => { $("msg").textContent = ""; $("dlg").showModal(); };
-$("cancel").onclick = () => $("dlg").close();
-$("form").onsubmit = async e => {
-  e.preventDefault();
-  $("msg").textContent = "Subscribing…";
-  try {
-    const r = await post("/subscribe", $("url").value.trim()), j = await r.json();
-    $("msg").textContent = r.ok ? "Subscribed. A confirmation was sent to your URL." :
-      (typeof j.error === "string" ? j.error : "That URL is not valid.");
-  } catch { $("msg").textContent = "Could not reach the service."; }
-};
+fetch("/prediction/latest").then(r => r.json()).then(j =>
+  document.getElementById("latest").textContent = j.error ? "No prediction yet." : JSON.stringify(j, null, 2));
 </script>

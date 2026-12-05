@@ -48,7 +48,7 @@ def test_subscribe_receives_confirmation_and_each_prediction(tmp_path, monkeypat
     rx = Receiver()
     a = Agent("offline", "23I-0536", tmp_path / "ev", tmp_path / "m")
     c = TestClient(create_app(a))
-    assert "Get notified" in c.get("/").text
+    assert "Latest prediction" in c.get("/").text
     assert c.post("/subscribe", json={"url": rx.url}).json() == {"subscribed": True}
     rx.wait(1)
     assert rx.got[0][0] == "subscribed"
