@@ -46,6 +46,7 @@ class Agent:
         (self.dir / "state").mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.stop = threading.Event()
+        self.extra_wait = 0  # seconds the server asked us to back off (Retry-After on a poll)
         self.run_id, self._seq, self.thread = uuid.uuid4().hex[:6], {}, None
         self.emitter = Emitter(self.dir, self.roll_no, client.session_id if client else None, client, now)
         self.state = self._load("agent_state.json", {"handled": {}, "inflight": [], "drift_detected": False,
@@ -454,7 +455,8 @@ class Agent:
             self.emit(None, "ERROR", "AUTH_ERROR", {"error": str(e)})
             return "AUTH_ERROR"
         except ApiError as e:
-            self.emit(None, "ERROR", "SESSION_POLL_FAILED", {"error": str(e)})
+            self.extra_wait = e.retry_after or 0
+            self.emit(None, "ERROR", "SESSION_POLL_FAILED", {"error": str(e), "retry_after": e.retry_after})
             return "ERROR"
         self.poll = s.get("poll_seconds") or self.poll
         if s.get("evidence_deadline_utc"):
@@ -463,6 +465,7 @@ class Agent:
         try:
             {"WAITING": self._waiting, "OPEN": self._open, "CLOSED": self._closed, "FINISHED": self._finished}[phase](s)
         except Exception as e:  # noqa: BLE001 - keep listening whatever happens
+            self.extra_wait = getattr(e, "retry_after", None) or 0
             self.emit(s.get("event_id"), "ERROR", "STEP_FAILED", {"phase": phase, "error": f"{type(e).__name__}: {e}"})
             return "ERROR"
         return phase
@@ -476,4 +479,5 @@ class Agent:
         while not self.stop.is_set() and not self.state["finished"]:
             self.step()
             if not self.state["finished"]:
-                self.sleep(self.poll)
+                self.sleep(max(self.poll, min(self.extra_wait, 30)))  # honour Retry-After, but keep polling soon
+                self.extra_wait = 0

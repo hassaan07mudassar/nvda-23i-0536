@@ -36,7 +36,9 @@ class EventChanged(Exception):
 
 
 class ApiError(Exception):
-    pass
+    def __init__(self, msg="", retry_after=None):
+        super().__init__(msg)
+        self.retry_after = retry_after  # seconds from a Retry-After header, if the server sent one
 
 
 def utc_now():
@@ -180,7 +182,7 @@ class MarketClient:
         if r.status in (401, 403):
             raise AuthError(f"HTTP {r.status} on /v1/session")
         if r.status != 200 or not isinstance(r.body, dict) or "phase" not in r.body:
-            raise ApiError(r.error or f"HTTP {r.status} on /v1/session")
+            raise ApiError(r.error or f"HTTP {r.status} on /v1/session", r.retry_after)
         if r.body.get("session_id") != self.session_id:
             raise ApiError("server session_id does not match configured SESSION_ID")
         return r.body
@@ -192,7 +194,7 @@ class MarketClient:
         if r.status in (401, 403):
             raise AuthError(f"HTTP {r.status} on /v1/bars")
         if r.status != 200 or not isinstance(r.body, dict) or not isinstance(r.body.get("bars"), list):
-            raise ApiError(r.error or f"HTTP {r.status} on /v1/bars")
+            raise ApiError(r.error or f"HTTP {r.status} on /v1/bars", r.retry_after)
         for k in ("session_id", "event_id", "as_of"):
             if r.body.get(k) != session.get(k):
                 raise EventChanged(f"bars {k}={r.body.get(k)!r} != session {k}={session.get(k)!r}")

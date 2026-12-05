@@ -11,4 +11,4 @@ data/*.csv
 *.tar.gz
 # runtime evidence is exported deliberately, not committed by default
 evidence/*.jsonl
-dvc-storage/
+desktop.ini

@@ -12,11 +12,11 @@ class Emitter:
     """Every agent step is appended to agent_events.jsonl synchronously (cheap) and, in replay mode, queued for
     central delivery by a background thread, so evidence uploads can never delay a prediction."""
 
-    def __init__(self, evidence_dir, roll_no, session_id, client=None, now=utc_now, retry_delay=1.0, max_rounds=20):
+    def __init__(self, evidence_dir, roll_no, session_id, client=None, now=utc_now, retry_delay=1.0, give_up_after=1800):
         self.dir, self.roll_no, self.session_id, self.client, self.now = evidence_dir, roll_no, session_id, client, now
-        self.retry_delay, self.max_rounds = retry_delay, max_rounds
+        self.retry_delay, self.give_up_after = retry_delay, give_up_after  # give_up_after: seconds, used only while no cutoff is known
         self.until = None  # evidence cutoff (RFC3339) once the server advertises it
-        self.q, self.lock, self.rounds = queue.Queue(), threading.Lock(), {}
+        self.q, self.lock, self.failing = queue.Queue(), threading.Lock(), {}  # failing: evidence_id -> (first failure time, rounds)
         self.sent = self.dropped = 0
         if client:
             self.recover()
@@ -46,12 +46,14 @@ class Emitter:
                 if r["status"] in TERMINAL:
                     self.sent += r["status"] == "ACCEPTED"
                 else:
-                    n = self.rounds[e["evidence_id"]] = self.rounds.get(e["evidence_id"], 0) + 1
-                    past = self.until and self.now() > parse_utc(self.until)
-                    if past or n >= self.max_rounds:
+                    t0, n = self.failing.get(e["evidence_id"], (time.monotonic(), 0))
+                    self.failing[e["evidence_id"]] = (t0, n + 1)
+                    # keep retrying until the server's evidence cutoff; with no cutoff known, for give_up_after seconds
+                    past = self.now() > parse_utc(self.until) if self.until else time.monotonic() - t0 > self.give_up_after
+                    if past:
                         self.dropped += 1
                     else:
-                        time.sleep(self.retry_delay)
+                        time.sleep(min(self.retry_delay * (n + 1), 5))
                         self.q.put(e)
             except Exception:  # noqa: BLE001 - uploader must survive anything
                 self.dropped += 1
