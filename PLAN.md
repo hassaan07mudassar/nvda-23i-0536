@@ -66,3 +66,10 @@ Small data (~1.2k rows) → weak signal, noisy gate; mitigate with simple models
 
 ## Changelog
 - v0: initial plan.
+- v1 (data + model): NVDA extraction implemented in prep (README spec assumed an NVDA-only CSV); DVC snapshots v1 (800 rows) and v2 (1,259 rows); model family chosen
+  by walk-forward CV, final model refit on all labeled rows; version = first 12 hex chars of the model SHA-256.
+- v2 (agent): drift features changed from `vol_20`/raw volume level to `ret_1`, `abs_ret`, `volume_ratio`, `log_volume`
+  (with an effect-size floor) after measuring 70%+ false alarms; `DRIFT_UNSAFE` narrowed to data AND performance drift.
+- v3 (platform): single-process agent inside the API container; Alertmanager reads the Slack webhook from the environment at
+  start; host ports remapped (5001/19090/13000/19093) after WSL services shadowed 9090/3000.
+- v4 (delivery): CI/CD to GHCR, DECISIONS.md, README, submission files. Kubernetes bonus dropped.
