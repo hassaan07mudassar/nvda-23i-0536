@@ -5,6 +5,8 @@ over a REST API, submits it automatically during a replay session, watches itsel
 when needed and only deploys a new model if it passes a fixed quality gate. This is a simulated research service, **not
 investment advice** (see [Limitations](#limitations)).
 
+**Live deployment:** https://nvda-app.agreeablecliff-d782f44a.polandcentral.azurecontainerapps.io (see [Live deployment](#live-deployment-azure))
+
 Docs: [PLAN.md](PLAN.md) (plan and its evolution) · [DECISIONS.md](DECISIONS.md) (choices, thresholds, risks, lessons) ·
 [SPEC.md](SPEC.md) (assignment) · [challenge.md](challenge.md) (lab exercise).
 
