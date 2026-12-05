@@ -120,6 +120,20 @@ keep one replica in replay mode).
 `latest` and the short commit SHA. The package may need to be made visible to the instructor in the repository's package
 settings.
 
+## Live deployment (Azure)
+
+https://nvda-app.agreeablecliff-d782f44a.polandcentral.azurecontainerapps.io — Azure Container Apps (Poland Central, 1 replica),
+running the GHCR image in **offline mode** with the committed model. It serves the page with the **Get notified** popup,
+`/health`, `/ready`, `/prediction/latest`, `/metrics`. Offline mode makes no predictions on its own, so subscribers get the
+confirmation POST; real predictions flow only in replay mode with the instructor feed. Webhook URLs are kept on the
+container's local disk and are lost if the replica restarts. Redeploy: `az containerapp update -n nvda-app -g nvda-rg --image ghcr.io/hassaan07mudassar/nvda-23i-0536:latest`.
+
+## Get notified (webhooks)
+
+Optional. `POST /subscribe {"url": "https://..."}` (or the popup on `/`) registers a webhook; every new prediction is POSTed
+there as JSON with header `X-NVDA-Event: prediction`. `POST /unsubscribe` removes it. Only public https hosts are accepted
+(no redirects, no private addresses), at most 20 subscribers, 3 delivery attempts, no payload signing.
+
 ## Limitations
 
 - **Uncertainty.** Next-day direction is close to a coin flip. On the 2017-2018 holdout the model's Brier score was 0.2457 vs
